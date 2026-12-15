@@ -1,0 +1,1136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\DeclareUnicodeCharacter{03C4}{\ensuremath{\tau}}
+\DeclareUnicodeCharacter{03C9}{\ensuremath{\omega}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{00B7}{\ensuremath{\cdot}}
+\DeclareUnicodeCharacter{00B2}{\ensuremath{^2}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,margin=2.35cm,headheight=14pt]{geometry}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs,longtable,array,calc,tabularx}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{url}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,pdftitle={Analisis Dinamika Rotasi Tabung Mesin Cuci},pdfauthor={Farrel Fedora Mahardika; Rheina Fahma Erza Putri Kurniawan}}
+\setstretch{1.12}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\setcounter{secnumdepth}{-1}
+\renewcommand{\arraystretch}{1.18}
+\captionsetup{font=small,labelfont=bf,justification=centering}
+\setlist[enumerate]{leftmargin=1.1cm,itemsep=3pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.1cm,itemsep=3pt,topsep=4pt}
+\titleformat{\section}{\large\bfseries\centering}{ }{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{ }{0pt}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{ }{0pt}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Analisis Dinamika Rotasi Tabung Mesin Cuci}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Analisis Dinamika Rotasi dan Karakteristik Pengeluaran Air terhadap Variasi Kecepatan Putaran pada Tabung Mesin Cuci Menggunakan Simulasi Python}\par
+\vspace{8pt}
+{\large Farrel Fedora Mahardika, Rheina Fahma Erza Putri Kurniawan}\par
+\vspace{3pt}
+{\small Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut Teknologi Sepuluh Nopember, Surabaya}\par
+\end{center}
+\vspace{5pt}
+\noindent\textbf{Abstrak}---Proses pengeringan pakaian melalui pemutaran tabung (spin cycle) pada mesin cuci merupakan aplikasi nyata dinamika rotasi, tetapi efektivitas pengeluaran air sangat bergantung pada gabungan kecepatan putaran, jari-jari tabung, massa beban cucian, momen inersia, serta kestabilan torsi penggerak. Penelitian ini menurunkan model analitis dinamika rotasi tabung mesin cuci dari persamaan dasar gerak melingkar, hukum Newton untuk rotasi, gaya sentripetal, dan energi kinetik rotasi terhadap variasi kecepatan putaran (RPM) dan massa beban. Persamaan tersebut dipetakan langsung ke program simulasi berbasis Python yang menerima parameter geometri tabung, massa pakaian basah, dan rentang RPM untuk mengevaluasi respons besaran rotasi secara parametrik. Seluruh nilai masukan pada simulasi menggunakan nilai uji fiktif untuk memverifikasi kebenaran implementasi model dan mengamati tren fisik relatif sistem, bukan sebagai hasil pengujian eksperimental mesin tertentu. Hasil simulasi diharapkan dapat memetakan hubungan kuadratik antara peningkatan RPM dengan lonjakan percepatan sentripetal dan gaya keluar air, sekaligus menganalisis kebutuhan torsi dan potensi getaran akibat ketidakseimbangan massa (unbalance). Pendekatan ini dapat dimanfaatkan sebagai dasar pembelajaran dinamika rotasi, perancangan digital twin sederhana, serta acuan awal penentuan spesifikasi sensor kecepatan putar, sensor getaran, dan sistem kendali motor pada kajian instrumentasi.
+
+\noindent\textbf{Kata Kunci}---dinamika rotasi, mesin cuci, kecepatan sudut, percepatan sentripetal, momen inersia, energi kinetik rotasi, simulasi Python.
+
+\vspace{5pt}
+\section{\texorpdfstring{\textbf{I.
+PENDAHULUAN}}{I. PENDAHULUAN}}\label{i.-pendahuluan}
+
+Mesin cuci merupakan salah satu peralatan rumah tangga yang memanfaatkan
+prinsip mekanika untuk membantu proses pencucian dan pengeringan
+pakaian. Salah satu tahapan penting dalam pengoperasian mesin cuci
+adalah proses pemutaran tabung atau spin cycle. Pada tahap ini, tabung
+mesin cuci berputar dengan kecepatan tertentu untuk membantu mengurangi
+jumlah air yang tertinggal pada pakaian. Proses tersebut memanfaatkan
+gerakan rotasi yang menyebabkan pakaian bergerak mengikuti lintasan
+melingkar di dalam tabung. Oleh karena itu, mekanisme pemutaran tabung
+mesin cuci dapat dijadikan salah satu penerapan konsep dinamika rotasi
+dalam kehidupan sehari-hari.
+
+Secara fisika, gerakan tabung mesin cuci berkaitan dengan beberapa
+besaran dinamika rotasi, antara lain kecepatan sudut, percepatan sudut,
+percepatan sentripetal, torsi, momen inersia, dan energi kinetik rotasi.
+Kecepatan putaran tabung yang dinyatakan dalam satuan putaran per menit
+(revolutions per minute atau RPM) dapat dikonversi menjadi kecepatan
+sudut. Kecepatan sudut tersebut kemudian memengaruhi percepatan
+sentripetal yang dialami pakaian selama bergerak melingkar. Hubungan ini
+menunjukkan bahwa perubahan kecepatan putaran tabung dapat menghasilkan
+perubahan yang signifikan terhadap karakteristik gerak rotasi sistem.
+
+Meskipun proses pemutaran tabung mesin cuci telah banyak diterapkan
+dalam kehidupan sehari-hari, mekanisme fisika yang menghubungkan
+kecepatan putaran dengan proses pengeluaran air dari pakaian masih
+menarik untuk dianalisis secara kuantitatif. Peningkatan kecepatan
+putaran tidak hanya mengubah kecepatan sudut, tetapi juga memengaruhi
+percepatan sentripetal dan energi kinetik rotasi sistem. Selain itu,
+karakteristik sistem seperti massa pakaian, distribusi beban, jari-jari
+tabung, dan momen inersia turut memengaruhi gerakan rotasi. Dengan
+demikian, diperlukan pemodelan dinamika rotasi untuk menjelaskan
+hubungan antara parameter-parameter tersebut selama proses spin cycle.
+
+Berdasarkan permasalahan tersebut, penelitian ini berfokus pada
+pemodelan dinamika rotasi pada tabung mesin cuci dengan mempertimbangkan
+variasi kecepatan putaran. Model matematis dibangun menggunakan
+persamaan dasar dinamika rotasi, meliputi hubungan antara torsi dan
+percepatan sudut, kecepatan sudut, percepatan sentripetal, serta energi
+kinetik rotasi. Melalui pemodelan tersebut, perubahan karakteristik
+gerak tabung dapat dianalisis untuk memperoleh pemahaman mengenai peran
+peningkatan kecepatan putaran dalam mekanisme pengeluaran air dari
+pakaian.
+
+Tujuan penelitian ini adalah untuk menganalisis pengaruh variasi
+kecepatan putaran tabung mesin cuci terhadap besaran-besaran dinamika
+rotasi serta menjelaskan keterkaitannya dengan proses pengeluaran air
+dari pakaian. Penelitian ini diharapkan dapat memberikan gambaran
+kuantitatif mengenai penerapan konsep dinamika rotasi pada peralatan
+rumah tangga, khususnya mesin cuci, sekaligus menjadi dasar untuk
+memahami hubungan antara parameter mekanis sistem dan efektivitas proses
+pemutaran pakaian.
+
+\section{\texorpdfstring{\textbf{II. TINJAUAN
+PUSTAKA}}{II. TINJAUAN PUSTAKA}}\label{ii.-tinjauan-pustaka}
+
+\subsection{A. Pemodelan Dinamika Rotasi dan Mekanisme Pengeluaran Air
+pada Tabung Mesin
+Cuci}\label{a.-pemodelan-dinamika-rotasi-dan-mekanisme-pengeluaran-air-pada-tabung-mesin-cuci}
+
+Pemodelan gerak putar tabung mesin cuci pada tahap pengeringan
+(\emph{spin cycle}) mengacu pada prinsip dasar kinematika dan dinamika
+rotasi benda tegar. Kecepatan putaran poros dalam satuan
+\emph{revolutions per minute} (\emph{N}) dikonversi menjadi kecepatan
+sudut, yang kemudian menentukan percepatan sentripetal pada pakaian di
+dinding tabung berjari-jari \emph{r}. Ketika percepatan sentripetal
+melampaui gaya adhesi dan kapilaritas air di dalam serat kain, air
+terdorong keluar melalui lubang-lubang perforasi dinding tabung.
+
+Secara dinamika, perubahan kecepatan sudut terhadap waktu dipengaruhi
+oleh torsi bersih yang bekerja pada sistem sesuai hukum Newton untuk
+rotasi, yaitu \emph{τ\textsubscript{motor }}- \emph{bω} =
+\emph{I\textsubscript{total}α} , dengan \emph{I\textsubscript{total
+}}merupakan jumlah momen inersia tabung kosong dan beban pakaian basah
+serta \$b\$ adalah koefisien redaman gesekan. Selain itu, energi yang
+dibutuhkan untuk mempertahankan putaran pada kecepatan tertentu
+dinyatakan melalui energi kinetik rotasi, sehingga peningkatan RPM
+maupun massa beban secara langsung menuntut torsi dan daya motor yang
+lebih besar.
+
+\subsection{\texorpdfstring{\textbf{B. Karakteristik Sensor, Aktuator,
+dan Aplikasi
+Instrumentasi}}{B. Karakteristik Sensor, Aktuator, dan Aplikasi Instrumentasi}}\label{b.-karakteristik-sensor-aktuator-dan-aplikasi-instrumentasi}
+
+Dalam sistem mesin cuci modern, parameter dinamika rotasi tidak hanya
+menjadi kajian mekanika, tetapi juga menjadi besaran utama yang diukur
+dan dikendalikan oleh sistem instrumentasi. Kecepatan sudut (\emph{ω})
+dipantau secara real-time menggunakan sensor putaran seperti Hall-effect
+sensor, tachogenerator, atau optical encoder pada poros motor. Sementara
+itu, pergeseran pusat massa akibat distribusi pakaian yang tidak merata
+(unbalance) menimbulkan gaya sentrifugal radial yang dideteksi
+menggunakan akselerometer MEMS atau out-of-balance (OOB) switch.
+
+Pada sisi pengendalian, sinyal umpan balik dari sensor kecepatan, sensor
+arus motor (sebagai estimator tidak langsung torsi beban), dan
+akselerometer diolah oleh mikrokontroler menggunakan algoritma kendali
+seperti PID atau fuzzy logic. Keluaran kontroler mengatur aktuator daya
+berupa inverter (variable frequency drive) atau modul PWM agar motor
+menghasilkan torsi (\emph{τ\textsubscript{motor}}) yang presisi, menjaga
+kestabilan RPM target, serta mencegah getaran berlebih selama transisi
+kecepatan tinggi.
+
+\subsection{\texorpdfstring{\textbf{C. Kontribusi
+Penelitian}}{C. Kontribusi Penelitian}}\label{c.-kontribusi-penelitian}
+
+Kontribusi tulisan ini adalah (i) penurunan model matematis tertutup
+hubungan antara variasi kecepatan putaran (RPM), massa beban, momen
+inersia, percepatan sentripetal, torsi, dan energi kinetik rotasi pada
+tabung mesin cuci, (ii) implementasi langsung persamaan tersebut ke
+dalam program simulasi berbasis Python untuk pengujian parametrik secara
+terstruktur, dan (iii) analisis keterkaitan hasil simulasi terhadap
+penentuan spesifikasi sensor kecepatan/getaran serta strategi kendali
+motor pada kajian Teknik Instrumentasi.
+
+\section{\texorpdfstring{\textbf{III. ASUMSI DAN
+METODOLOGI}}{III. ASUMSI DAN METODOLOGI}}\label{iii.-asumsi-dan-metodologi}
+
+\subsection{\texorpdfstring{\textbf{A. Asumsi
+Sistem}}{A. Asumsi Sistem}}\label{a.-asumsi-sistem}
+
+Tabung mesin cuci pada fase pemutaran (spin cycle) dimodelkan sebagai
+benda tegar simetris yang berputar terhadap sumbu tetap dengan
+percepatan gravitasi \emph{g} =
+9\emph{,}81\emph{m/s}\textsuperscript{2}. Tiga asumsi idealisasi
+digunakan agar model tetap terfokus pada dinamika rotasi dan analisis
+parametrik:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Tabung memiliki jari-jari dalam \emph{r} yang seragam dan kaku, serta
+  pakaian basah menempel merata pada dinding dalam tabung selama putaran
+  tinggi (\emph{I\textsubscript{beban }}=
+  \emph{m\textsubscript{b}r}\textsuperscript{2}), kecuali pada skenario
+  uji ketidakseimbangan massa (unbalance) yang dimodelkan dengan
+  eksentrisitas pusat massa \emph{e}.
+\item
+  Massa beban pakaian basah \emph{m\textsubscript{b }}dievaluasi pada
+  kondisi kuasi-tunak untuk setiap tingkat kecepatan putaran, sedangkan
+  hambatan aerodinamika udara di dalam tabung diabaikan terhadap gesekan
+  viskos bantalan poros (\emph{bω}).
+\item Dinamika elektromagnetik belitan motor serta deformasi elastis sistem suspensi bak mesin cuci diabaikan sehingga torsi mekanis penggerak $\tau_m$ bekerja langsung pada poros tabung.
+\end{enumerate}
+
+\subsection{\texorpdfstring{\textbf{B. Definisi
+Variabel}}{B. Definisi Variabel}}\label{b.-definisi-variabel}
+
+Variabel fisik yang dimodelkan dalam sistem dan diolah oleh program
+simulasi dirangkum pada Tabel I.
+
+\begin{center}\textbf{TABEL I}\\\textbf{Variabel Simbolik Sistem yang Dimodelkan}\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.4604}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1554}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1920}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1921}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Besaran Fisik
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Simbol
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Satuan Input
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Satuan SI
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Jari-jari dalam tabung & \emph{r} & cm & m \\
+Massa tabung kosong & \emph{m\textsubscript{t}} & kg & kg \\
+Massa beban pakaian basah & \emph{m\textsubscript{b}} & kg & kg \\
+Momen inersia total sistem & \emph{Itotal} & -- & \emph{kg} ·
+\emph{m}\textsuperscript{2} \\
+Kecepatan putaran tabung & \emph{N} & RPM & -- \\
+Kecepatan sudut & \emph{ω} & -- & \emph{rad/s} \\
+Percepatan sudut & \emph{α} & -- & \emph{rad/s}\textsuperscript{2} \\
+Koefisien redaman bantalan & \emph{b} & \emph{N} · \emph{m} ·
+\emph{s/rad} & \emph{N} · \emph{m} · \emph{s/rad} \\
+Torsi penggerak motor & \emph{τm} & \emph{N} · \emph{m} & \emph{N} ·
+\emph{m} \\
+Eksentrisitas massa (\emph{unbalance}) & \emph{e} & cm & m \\
+Percepatan sentripetal & \emph{as} & -- &
+\emph{m/s}\textsuperscript{2} \\
+Gaya sentrifugal radial & \emph{Fs} & -- & N \\
+Energi kinetik rotasi & \emph{E\textsubscript{k}} & -- & J \\
+\end{longtable}
+
+Tabel I menunjukkan bahwa parameter geometri dan operasional dimasukkan
+menggunakan satuan praktis (\emph{cm}, \emph{kg}, dan \emph{RPM}) agar
+mudah diinterpretasikan, kemudian dinormalisasi otomatis ke Sistem
+Internasional (\emph{m} dan \emph{rad/s}) di dalam skrip Python. Enam
+besaran masukan utama (\emph{r}, \emph{m\textsubscript{t}},
+\emph{m\textsubscript{b}}, \emph{N}, \emph{b},
+\emph{τ\textsubscript{m}}, dan \emph{e} sebagai parameter opsional
+unbalance) digunakan untuk menghitung besaran turunan
+\emph{I\textsubscript{total}}, \emph{ω}, \emph{α},
+\emph{a\textsubscript{s}}, \emph{F\textsubscript{s}}, dan
+\emph{E\textsubscript{k}}.
+
+\subsection{\texorpdfstring{\textbf{C. Alur
+Metodologi}}{C. Alur Metodologi}}\label{c.-alur-metodologi}
+
+Penelitian ini dilaksanakan dalam empat langkah: (1) menurunkan model
+matematis dinamika rotasi dan gaya sentrifugal tabung mesin cuci dari
+hukum dasar fisika, (2) memetakan setiap persamaan ke dalam
+fungsi-fungsi modular pada skrip Python, (3) menjalankan simulasi dengan
+nilai masukan uji fiktif untuk variasi kecepatan putaran (RPM),
+jari-jari tabung, dan massa beban, serta (4) memverifikasi keluaran
+program terhadap perhitungan analitis manual sekaligus mengamati
+sensitivitas masing-masing parameter secara terpisah. Karena nilai
+masukan yang digunakan bersifat fiktif, tahap keempat berfungsi sebagai
+verifikasi kode (verification) untuk memastikan kebenaran implementasi
+model matematis, bukan sebagai validasi eksperimental terhadap unit
+mesin cuci komersial tertentu.
+
+\section{\texorpdfstring{\textbf{IV. PENURUNAN
+PERSAMAAN}}{IV. PENURUNAN PERSAMAAN}}\label{iv.-penurunan-persamaan}
+
+\subsection{\texorpdfstring{\textbf{A. Normalisasi Satuan dan Kecepatan
+Sudut}}{A. Normalisasi Satuan dan Kecepatan Sudut}}\label{a.-normalisasi-satuan-dan-kecepatan-sudut}
+
+Seluruh masukan praktis dari pengguna dinormalisasi terlebih dahulu ke
+dalam Sistem Internasional agar konsisten dengan konstanta fisika:
+
+\setcounter{equation}{0}
+\begin{equation}
+ r_m=\frac{r}{100},\qquad e_m=\frac{e}{100}.
+\end{equation}
+
+dengan \emph{r\textsubscript{m }}dan \emph{e\textsubscript{m
+}}masing-masing menyatakan jari-jari dalam tabung dan eksentrisitas
+pusat massa dalam meter. Kecepatan putaran tabung \emph{N} dalam satuan
+RPM dikonversi menjadi kecepatan sudut \emph{ω} (\emph{rad/s}) melalui
+hubungan:
+
+\setcounter{equation}{1}
+\begin{equation}
+ \omega=\frac{2\pi N}{60}.
+\end{equation}
+
+\subsection{\texorpdfstring{\textbf{B. Momen Inersia Total
+Sistem}}{B. Momen Inersia Total Sistem}}\label{b.-momen-inersia-total-sistem}
+
+Pada fase pengeringan kecepatan tinggi, tabung mesin cuci dimodelkan
+sebagai silinder berongga berdinding tipis terhadap sumbu simetrinya
+($I_t=$
+$m_t r_m^2$
+). Pakaian basah bermassa \emph{m\textsubscript{b }}yang tertekan merata
+di sepanjang dinding dalam tabung memiliki momen inersia
+$I_b=$
+$m_b r_m^2$
+, sehingga momen inersia total sistem menjadi:
+
+\setcounter{equation}{2}
+\begin{equation}
+ I_{\mathrm{total}}=I_t+I_b=(m_t+m_b)r_m^2.
+\end{equation}
+
+\subsection{\texorpdfstring{\textbf{C. Hukum Newton untuk
+Rotasi}}{C. Hukum Newton untuk Rotasi}}\label{c.-hukum-newton-untuk-rotasi}
+
+Berdasarkan hukum II Newton untuk gerak rotasi, selisih antara torsi
+penggerak motor \emph{τ\textsubscript{m }}dan torsi redaman gesekan
+viskos bantalan \emph{bω} menghasilkan percepatan sudut \emph{α}:
+
+\setcounter{equation}{3}
+\begin{equation}
+ \tau_m-b\omega=I_{\mathrm{total}}\alpha=I_{\mathrm{total}}\frac{d\omega}{dt}.
+\end{equation}
+
+sehingga percepatan sudut sesaat sistem dapat dituliskan sebagai:
+\setcounter{equation}{4}
+\begin{equation}
+ \alpha(t)=\frac{\tau_m-b\omega(t)}{I_{\mathrm{total}}}.
+\end{equation}
+
+\setcounter{equation}{5}
+\begin{equation}
+ \omega(t)=\frac{\tau_m}{b}\left(1-e^{-\frac{b}{I_{\mathrm{total}}}t}\right).
+\end{equation}
+
+dengan konstanta waktu mekanis sistem \emph{τ\textsubscript{c }}=
+\emph{I\textsubscript{total}/b}.
+
+\subsection{\texorpdfstring{\textbf{D. Percepatan Sentripetal dan Gaya
+Pengeluaran
+Air}}{D. Percepatan Sentripetal dan Gaya Pengeluaran Air}}\label{d.-percepatan-sentripetal-dan-gaya-pengeluaran-air}
+
+Pakaian yang berputar mengikuti keliling dalam tabung berjari-jari
+\emph{r\textsubscript{m }}mengalami percepatan sentripetal ke arah sumbu
+putar sebesar:
+
+\setcounter{equation}{6}
+\begin{equation}
+ a_s=\omega^2r_m=\left(\frac{2\pi N}{60}\right)^2r_m.
+\end{equation}
+
+Untuk mengevaluasi efektivitas pemisahan air secara tak berdimensi,
+digunakan rasio percepatan sentripetal terhadap percepatan gravitasi
+(G-factor):
+
+\setcounter{equation}{7}
+\begin{equation}
+ G=\frac{a_s}{g}=\frac{\omega^2r_m}{g}.
+\end{equation}
+
+Gaya sentrifugal efektif yang mendorong air keluar dari serat kain
+menuju lubang perforasi dinding tabung untuk beban bermassa
+\emph{m\textsubscript{b }}dinyatakan sebagai:
+
+\setcounter{equation}{8}
+\begin{equation}
+ F_s=m_ba_s=m_b\omega^2r_m.
+\end{equation}
+
+\subsection{\texorpdfstring{\textbf{E. Gaya Ketidakseimbangan Massa
+(Unbalance
+Force)}}{E. Gaya Ketidakseimbangan Massa (Unbalance Force)}}\label{e.-gaya-ketidakseimbangan-massa-unbalance-force}
+
+Jika distribusi pakaian di dalam tabung tidak merata sehingga pusat
+massa beban \emph{m\textsubscript{b }}bergeser sejauh eksentrisitas
+\emph{e\textsubscript{m }}dari sumbu putar, timbul gaya sentrifugal
+radial tak seimbang (unbalance force) yang memicu getaran pada poros dan
+rangka mesin:
+
+\setcounter{equation}{9}
+\begin{equation}
+ F_{\mathrm{unb}}=m_b\omega^2e_m.
+\end{equation}
+
+dengan syarat batas \emph{F\textsubscript{unb }}= 0 ketika distribusi
+beban simetris sempurna (\emph{e\textsubscript{m }}= 0). Ketergantungan
+kuadratik terhadap \emph{ω} pada Persamaan (10) menjelaskan mengapa
+getaran meningkat tajam pada RPM tinggi dan menjadi besaran utama yang
+dipantau oleh sensor akselerometer.
+
+\subsection{\texorpdfstring{\textbf{F. Energi Kinetik
+Rotasi}}{F. Energi Kinetik Rotasi}}\label{f.-energi-kinetik-rotasi}
+
+Energi kinetik rotasi yang tersimpan pada sistem tabung dan beban
+pakaian basah saat berputar pada kecepatan sudut \emph{ω} dirumuskan
+sebagai:
+
+\setcounter{equation}{10}
+\begin{equation}
+ E_k=\frac{1}{2}I_{\mathrm{total}}\omega^2=\frac{1}{2}(m_t+m_b)r_m^2\left(\frac{2\pi N}{60}\right)^2.
+\end{equation}
+
+Sedangkan daya mekanis sesaat yang disalurkan motor untuk mempertahankan
+putaran tersebut adalah \emph{P\textsubscript{m }}=
+\emph{τ\textsubscript{m}ω}.
+
+\section{\texorpdfstring{\textbf{V. IMPLEMENTASI PROGRAM PYTHON}
+}{V. IMPLEMENTASI PROGRAM PYTHON }}\label{v.-implementasi-program-python}
+
+\subsection*{A. Struktur dan Alur Implementasi Program}
+
+Program simulasi dinamika rotasi tabung mesin cuci dikembangkan
+menggunakan bahasa pemrograman Python dengan memanfaatkan beberapa
+pustaka, yaitu NumPy, Matplotlib, dan Tkinter. NumPy digunakan untuk
+melakukan perhitungan numerik terhadap besaran-besaran dinamika rotasi,
+Matplotlib digunakan untuk menampilkan grafik hasil simulasi, sedangkan
+Tkinter digunakan untuk membangun antarmuka pengguna atau Graphical User
+Interface (GUI).
+
+Selain menggunakan Matplotlib, program juga diintegrasikan dengan
+GNUplot sebagai perangkat lunak visualisasi grafik secara terpisah.
+Integrasi dilakukan melalui pembuatan file CSV yang berisi hasil
+perhitungan Python, kemudian data tersebut dibaca oleh skrip GNUplot
+untuk menghasilkan grafik dalam format PNG.
+
+Secara umum, program bekerja melalui beberapa tahapan, yaitu:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Menentukan parameter awal sistem, meliputi jari-jari tabung, massa
+  tabung kosong, massa pakaian, eksentrisitas, torsi motor, dan
+  koefisien redaman.
+\item
+  Mengonversi satuan masukan ke dalam Sistem Internasional (SI).
+\item
+  Melakukan perhitungan besaran dinamika rotasi berdasarkan persamaan
+  matematis yang telah ditentukan.
+\item
+  Menghasilkan data simulasi untuk variasi massa pakaian 3 kg, 5 kg, dan
+  7 kg.
+\item
+  Menghasilkan data tambahan untuk variasi jari-jari tabung sebesar 0,20
+  m, 0,25 m, dan 0,30 m.
+\item
+  Menampilkan hasil perhitungan dalam bentuk grafik dan tabel melalui
+  GUI Python.
+\item
+  Mengekspor hasil perhitungan ke dalam file CSV untuk selanjutnya
+  divisualisasikan menggunakan GNUplot.
+\end{enumerate}
+
+Dengan alur tersebut, program dapat digunakan untuk mengamati pengaruh
+perubahan massa pakaian, kecepatan putaran, dan jari-jari tabung
+terhadap karakteristik dinamika rotasi mesin cuci.
+
+\subsection*{B. Implementasi Persamaan ke dalam Program Python}
+
+\subsubsection{1. Fungsi Perhitungan Besaran Dinamika
+Rotasi}\label{fungsi-perhitungan-besaran-dinamika-rotasi}
+
+Fungsi \texttt{hitung\_besaran\_rotasi()} merupakan bagian utama program yang
+digunakan untuk menghitung besaran dinamika rotasi tabung mesin cuci.
+Perhitungan dilakukan dengan memasukkan kecepatan putaran, jari-jari
+tabung, massa tabung kosong, massa pakaian, dan eksentrisitas.
+
+Perhitungan diawali dengan mengonversi kecepatan putaran dalam RPM
+menjadi kecepatan sudut dalam rad/s. Selanjutnya, program menghitung
+momen inersia total, percepatan sentripetal, Faktor-G, gaya sentrifugal
+efektif, gaya akibat unbalance, dan energi kinetik rotasi.
+
+Momen inersia total dalam program menggunakan pendekatan I\_total = (mt
++ mp)r². Selanjutnya, besaran lainnya dihitung menggunakan persamaan
+dinamika rotasi yang telah ditentukan pada bagian metodologi.
+
+Hasil perhitungan disimpan dalam bentuk array menggunakan NumPy sehingga
+setiap besaran dapat dihitung secara bersamaan untuk seluruh variasi
+kecepatan putaran.
+
+\subsubsection{2. Fungsi Perhitungan Respons
+Transien}\label{fungsi-perhitungan-respons-transien}
+
+Fungsi \texttt{hitung\_respons\_transien()} digunakan untuk menghitung perubahan
+kecepatan sudut terhadap waktu ketika tabung mulai berputar dari kondisi
+diam. Perhitungan menggunakan model dinamika rotasi dengan torsi motor
+konstan dan redaman viskos. Program terlebih dahulu menghitung momen
+inersia total dan konstanta waktu sistem, kemudian menentukan kecepatan
+sudut pada setiap waktu pengamatan.
+
+Persamaan respons transien yang diterapkan adalah ω(t) = (τm/b){[}1 −
+exp(−t/τc){]}, dengan konstanta waktu τc = I\_total/b.
+
+Fungsi ini dijalankan untuk setiap variasi massa pakaian sehingga
+diperoleh tiga respons transien yang dapat dibandingkan berdasarkan
+waktu pencapaian kecepatan sudut tunak.
+
+\subsubsection{3. Fungsi Pembentukan Data
+Simulasi}\label{fungsi-pembentukan-data-simulasi}
+
+Fungsi \texttt{bangun\_data\_simulasi()} digunakan untuk menggabungkan seluruh
+hasil perhitungan ke dalam satu struktur data. Fungsi ini menjalankan
+perhitungan untuk variasi massa pakaian 3 kg, 5 kg, dan 7 kg, serta
+variasi jari-jari tabung 0,20 m, 0,25 m, dan 0,30 m.
+
+Data kecepatan putaran kontinu digunakan untuk membentuk kurva
+parameter, sedangkan data pada 400 RPM, 800 RPM, dan 1200 RPM digunakan
+sebagai titik pengujian. Untuk respons transien, program membentuk 301
+titik waktu berdasarkan lima kali konstanta waktu terbesar agar
+perubahan kecepatan sudut dapat diamati hingga mendekati kondisi tunak.
+
+\subsection{\texorpdfstring{\textbf{C. Implementasi Antarmuka GUI}}{C. Implementasi Antarmuka GUI}}\label{d.-implementasi-antarmuka-gui}
+
+Program menggunakan Tkinter untuk membangun antarmuka pengguna agar
+proses simulasi dapat dilakukan secara interaktif. Melalui antarmuka
+ini, pengguna dapat memasukkan dan mengubah parameter model tanpa perlu
+mengedit kode program secara langsung.
+
+Parameter yang dapat dimasukkan meliputi jari-jari tabung (cm), massa
+tabung kosong (kg), eksentrisitas (cm), torsi motor (N·m), koefisien
+redaman (N·m·s/rad), dan garis referensi gaya unbalance (N).
+
+Program menyediakan beberapa tombol utama, yaitu Jalankan Simulasi,
+Simpan Data CSV, Simpan Grafik Matplotlib, dan Ekspor \& Jalankan
+GNUplot.
+
+Selain itu, antarmuka program dibagi menjadi tiga tab utama, yaitu
+Perbandingan Kuasi-Tunak, Respons Transien, dan Tabel Titik Uji. Tab
+perbandingan kuasi-tunak menampilkan empat grafik yang menggambarkan
+hubungan kecepatan putaran terhadap besaran dinamika rotasi. Tab respons
+transien menampilkan perubahan kecepatan sudut terhadap waktu, sedangkan
+tab tabel titik uji menampilkan hasil perhitungan numerik pada tiga
+kecepatan putaran yang telah ditentukan.
+
+Program juga dilengkapi validasi masukan untuk memastikan parameter yang
+digunakan memenuhi batas perhitungan, seperti jari-jari tabung dan
+koefisien redaman yang harus lebih besar dari nol.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth,keepaspectratio]{figures/figure1.png}
+\caption{Tampilan antarmuka program simulasi dinamika rotasi tabung mesin cuci.}
+\end{figure}
+
+\subsection{D. Integrasi Program Python dengan
+GNUplot}\label{f.-integrasi-program-python-dengan-gnuplot}
+
+Integrasi Python dengan GNUplot dilakukan untuk menghasilkan visualisasi
+grafik berdasarkan data perhitungan yang telah disimpan dalam format
+CSV. Program Python terlebih dahulu membentuk data hasil simulasi,
+kemudian menyusun skrip GNUplot melalui fungsi \texttt{buat\_skrip\_gnuplot()}.
+Skrip tersebut mengatur judul grafik, label sumbu, rentang nilai, warna
+kurva, legenda, dan titik pengujian. Selanjutnya, GNUplot dijalankan
+melalui program Python menggunakan proses pemanggilan aplikasi
+eksternal. Hasil integrasi tersebut menghasilkan lima grafik dalam
+format PNG, yaitu grafik gaya sentrifugal efektif, energi kinetik
+rotasi, gaya akibat unbalance, percepatan sentripetal dan Faktor-G,
+serta respons transien kecepatan sudut. Dengan adanya integrasi ini,
+proses perhitungan numerik tetap dilakukan oleh Python, sedangkan
+GNUplot digunakan untuk menghasilkan visualisasi grafik secara terpisah.
+Hasil akhirnya dapat disimpan dan digunakan dalam pembahasan hasil
+simulasi pada bab berikutnya.
+
+\section{\texorpdfstring{\textbf{VI. HASIL SIMULASI DAN
+PEMBAHASAN}}{VI. HASIL SIMULASI DAN PEMBAHASAN}}\label{vi.-hasil-simulasi-dan-pembahasan}
+
+\subsection{\texorpdfstring{\textbf{A. Nilai Uji dan Konfigurasi
+Simulasi}}{A. Nilai Uji dan Konfigurasi Simulasi}}\label{a.-nilai-uji-dan-konfigurasi-simulasi}
+
+Simulasi dilakukan menggunakan parameter awal yang telah ditentukan pada
+program Python. Pengujian bertujuan untuk mengetahui pengaruh variasi
+massa pakaian, kecepatan putaran, dan jari-jari tabung terhadap besaran
+dinamika rotasi mesin cuci.
+
+Seluruh parameter awal merupakan nilai representatif atau asumsi model
+yang digunakan untuk menguji perilaku program, bukan hasil pengukuran
+langsung pada unit mesin cuci tertentu. Oleh karena itu, hasil simulasi
+digunakan untuk mengamati kecenderungan hubungan antarvariabel
+berdasarkan persamaan yang diterapkan.
+
+\begin{center}\textbf{Tabel VI.1. Nilai Parameter Uji Simulasi}\end{center}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Parameter}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Simbol}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Nilai}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Jari-jari tabung acuan & r & 0,25 m \\
+Massa tabung kosong & mt & 4 kg \\
+Eksentrisitas & e & 0,01 m \\
+Torsi motor & τm & 6,283185 N·m \\
+Koefisien redaman & b & 0,05 N·m·s/rad \\
+Percepatan gravitasi & g & 9,81 m/s$^2$ \\
+Garis referensi unbalance & Funb & 100 N \\
+Massa pakaian & mp & 3, 5, dan 7 kg \\
+Kecepatan putaran & RPM & 0--1200 RPM \\
+Variasi jari-jari tabung & r & 0,20; 0,25; 0,30 m \\
+\end{longtable}
+
+Berdasarkan Tabel VI.1, simulasi menggunakan tiga variasi massa pakaian
+dan tiga variasi jari-jari tabung. Pengujian dilakukan pada rentang
+kecepatan putaran 0--1200 RPM, dengan titik pengamatan utama pada 400
+RPM, 800 RPM, dan 1200 RPM.
+
+Pada simulasi perbandingan massa, jari-jari tabung ditetapkan sebesar
+0,25 m. Sementara itu, pada simulasi percepatan sentripetal dan
+Faktor-G, parameter yang divariasikan adalah jari-jari tabung, sedangkan
+kecepatan putaran digunakan sebagai variabel pengamatan.
+
+\subsection{B. Ringkasan Hasil
+Numerik}\label{b.-ringkasan-hasil-numerik}
+
+Hasil perhitungan program Python pada tiga titik pengujian utama
+dirangkum dalam Tabel VI.2. Nilai yang disajikan meliputi gaya
+sentrifugal efektif, energi kinetik rotasi, dan gaya akibat unbalance
+untuk setiap variasi massa pakaian.
+
+\begin{center}\textbf{Tabel VI.2. Ringkasan Hasil Simulasi pada Variasi Massa dan Kecepatan Putaran}\end{center}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Massa (kg)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{RPM}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Fs (N)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Ek (J)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Funb (N)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+3 & 400 & 1.315,95 & 383,82 & 52,64 \\
+3 & 800 & 5.263,79 & 1.535,27 & 210,55 \\
+3 & 1200 & 11.843,53 & 3.454,36 & 473,74 \\
+5 & 400 & 2.193,25 & 493,48 & 87,73 \\
+5 & 800 & 8.772,98 & 1.973,92 & 350,92 \\
+5 & 1200 & 19.739,21 & 4.441,32 & 789,57 \\
+7 & 400 & 3.070,54 & 603,14 & 122,82 \\
+7 & 800 & 12.282,17 & 2.412,57 & 491,29 \\
+7 & 1200 & 27.634,89 & 5.428,28 & 1.105,40 \\
+\end{longtable}
+
+Berdasarkan Tabel VI.2, seluruh besaran yang diamati mengalami
+peningkatan seiring bertambahnya kecepatan putaran. Selain itu, variasi
+massa pakaian menunjukkan perbedaan nilai keluaran pada kecepatan
+putaran yang sama. Massa pakaian 7 kg menghasilkan nilai gaya
+sentrifugal efektif, energi kinetik rotasi, dan gaya unbalance paling
+besar dibandingkan variasi massa lainnya.
+
+\subsection{\texorpdfstring{\textbf{C. Analisis Gaya Sentrifugal Efektif
+terhadap Kecepatan
+Putaran}}{C. Analisis Gaya Sentrifugal Efektif terhadap Kecepatan Putaran}}\label{c.-analisis-gaya-sentrifugal-efektif-terhadap-kecepatan-putaran}
+
+Hubungan antara gaya sentrifugal efektif dengan kecepatan putaran pada
+variasi massa pakaian 3 kg, 5 kg, dan 7 kg ditampilkan pada Gambar VI.1.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,keepaspectratio]{figures/figure2.png}
+\caption{Gaya sentrifugal efektif terhadap kecepatan putaran untuk variasi massa pakaian 3 kg, 5 kg, dan 7 kg.}
+\end{figure}
+
+Gambar VI.1 menunjukkan bahwa gaya sentrifugal efektif mengalami
+peningkatan secara nonlinier seiring bertambahnya kecepatan putaran
+tabung mesin cuci. Ketiga kurva memiliki pola peningkatan yang serupa,
+tetapi menghasilkan nilai gaya yang berbeda berdasarkan massa pakaian
+yang digunakan.
+
+Kurva massa 7 kg berada pada posisi tertinggi, diikuti massa 5 kg dan 3
+kg. Hal ini disebabkan gaya sentrifugal efektif dalam model berbanding
+lurus dengan massa pakaian dan kuadrat kecepatan sudut. Dengan demikian,
+semakin besar massa pakaian yang berputar, semakin besar pula gaya yang
+dihasilkan pada kecepatan putaran yang sama.
+
+Pada kecepatan 400 RPM, gaya yang dihasilkan untuk massa 3 kg, 5 kg, dan
+7 kg masing-masing sebesar 1.315,95 N, 2.193,25 N, dan 3.070,54 N.
+Ketika kecepatan meningkat menjadi 800 RPM, nilai gaya bertambah menjadi
+5.263,79 N, 8.772,98 N, dan 12.282,17 N.
+
+Pada kecepatan tertinggi 1200 RPM, gaya yang dihasilkan mencapai
+11.843,53 N untuk massa 3 kg, 19.739,21 N untuk massa 5 kg, dan
+27.634,89 N untuk massa 7 kg.
+
+Peningkatan tersebut menunjukkan bahwa kecepatan putaran memiliki
+pengaruh kuadrat terhadap gaya sentrifugal efektif. Ketika kecepatan
+meningkat dua kali lipat, gaya meningkat sekitar empat kali lipat. Hal
+ini sesuai dengan persamaan gaya yang digunakan dalam program, yaitu Fs
+= mp × ω² × r.
+
+Dengan demikian, peningkatan massa pakaian dan kecepatan putaran secara
+langsung meningkatkan gaya efektif yang bekerja pada sistem rotasi
+tabung mesin cuci.
+
+\subsection{D. Analisis Energi Kinetik Rotasi terhadap Kecepatan
+Putaran}\label{d.-analisis-energi-kinetik-rotasi-terhadap-kecepatan-putaran}
+
+Pengaruh perubahan kecepatan putaran terhadap energi kinetik rotasi
+untuk variasi massa pakaian 3 kg, 5 kg, dan 7 kg ditampilkan pada Gambar
+VI.2.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,keepaspectratio]{figures/figure3.png}
+\caption{Energi kinetik rotasi terhadap kecepatan putaran untuk variasi massa pakaian 3 kg, 5 kg, dan 7 kg.}
+\end{figure}
+
+Gambar VI.2 memperlihatkan bahwa energi kinetik rotasi meningkat seiring
+bertambahnya kecepatan putaran tabung. Pola ketiga kurva menunjukkan
+peningkatan nonlinier, dengan massa 7 kg menghasilkan energi kinetik
+paling besar, diikuti massa 5 kg dan 3 kg.
+
+Perbedaan nilai tersebut dipengaruhi oleh momen inersia total sistem
+yang terdiri atas massa tabung kosong dan massa pakaian. Dalam model
+simulasi, semakin besar massa pakaian, semakin besar pula momen inersia
+total yang dihasilkan.
+
+Pada kecepatan 400 RPM, energi kinetik rotasi untuk massa 3 kg, 5 kg,
+dan 7 kg masing-masing sebesar 383,82 J, 493,48 J, dan 603,14 J. Pada
+kecepatan 800 RPM, nilainya meningkat menjadi 1.535,27 J, 1.973,92 J,
+dan 2.412,57 J.
+
+Sementara itu, pada kecepatan 1200 RPM, energi kinetik rotasi mencapai
+3.454,36 J untuk massa 3 kg, 4.441,32 J untuk massa 5 kg, dan 5.428,28 J
+untuk massa 7 kg.
+
+Peningkatan tersebut terjadi karena energi kinetik rotasi berbanding
+lurus dengan momen inersia dan kuadrat kecepatan sudut. Ketika kecepatan
+putaran meningkat dua kali lipat, energi kinetik rotasi meningkat
+sekitar empat kali lipat selama momen inersia tetap.
+
+Dengan demikian, semakin besar massa pakaian yang berputar, semakin
+besar energi kinetik yang tersimpan dalam sistem pada kecepatan putaran
+yang sama. Hal ini menunjukkan bahwa variasi beban pakaian berpengaruh
+terhadap kebutuhan energi rotasi tabung mesin cuci.
+
+\subsection{E. Analisis Gaya Akibat Unbalance terhadap Kecepatan
+Putaran}\label{e.-analisis-gaya-akibat-unbalance-terhadap-kecepatan-putaran}
+
+Hubungan antara gaya akibat ketidakseimbangan massa (unbalance) dengan
+kecepatan putaran untuk variasi massa pakaian ditampilkan pada Gambar
+VI.3.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,keepaspectratio]{figures/figure4.png}
+\caption{Gaya akibat unbalance terhadap kecepatan putaran untuk variasi massa pakaian 3 kg, 5 kg, dan 7 kg.}
+\end{figure}
+
+Gambar VI.3 menunjukkan bahwa gaya akibat unbalance meningkat seiring
+bertambahnya kecepatan putaran tabung. Kurva massa 7 kg menghasilkan
+gaya paling tinggi, sedangkan massa 3 kg menghasilkan gaya paling
+rendah. Kondisi tersebut terjadi karena gaya unbalance dipengaruhi oleh
+massa pakaian, kuadrat kecepatan sudut, dan eksentrisitas.
+
+Pada kecepatan 400 RPM, gaya unbalance untuk massa 3 kg, 5 kg, dan 7 kg
+masing-masing sebesar 52,64 N, 87,73 N, dan 122,82 N. Pada kecepatan 800
+RPM, nilainya meningkat menjadi 210,55 N, 350,92 N, dan 491,29 N.
+
+Pada kecepatan 1200 RPM, gaya unbalance mencapai 473,74 N untuk massa 3
+kg, 789,57 N untuk massa 5 kg, dan 1.105,40 N untuk massa 7 kg.
+
+Grafik juga menampilkan garis referensi horizontal sebesar 100 N. Garis
+tersebut digunakan sebagai nilai pembanding untuk mengamati kondisi
+ketika gaya unbalance melampaui nilai referensi. Pada kecepatan 400 RPM,
+hanya massa 7 kg yang telah melampaui nilai tersebut. Sementara itu,
+pada kecepatan 800 RPM dan 1200 RPM, seluruh variasi massa menghasilkan
+gaya di atas garis referensi.
+
+Hasil ini menunjukkan bahwa semakin tinggi kecepatan putaran dan semakin
+besar massa pakaian, semakin besar pula gaya akibat ketidakseimbangan
+yang dapat timbul pada sistem. Oleh karena itu, distribusi pakaian yang
+tidak merata perlu diperhatikan karena dapat meningkatkan beban dinamis
+pada tabung dan komponen pendukung mesin cuci.
+
+Garis referensi 100 N dalam grafik merupakan nilai ilustratif untuk
+kebutuhan perbandingan simulasi, bukan batas keselamatan universal mesin
+cuci.
+
+\subsection{F. Analisis Percepatan Sentripetal dan Faktor-G terhadap
+Kecepatan
+Putaran}\label{f.-analisis-percepatan-sentripetal-dan-faktor-g-terhadap-kecepatan-putaran}
+
+Pengaruh kecepatan putaran terhadap percepatan sentripetal dan Faktor-G
+pada variasi jari-jari tabung 0,20 m, 0,25 m, dan 0,30 m ditampilkan
+pada Gambar VI.4.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,keepaspectratio]{figures/figure5.png}
+\caption{Percepatan sentripetal dan Faktor-G terhadap kecepatan putaran pada variasi jari-jari tabung.}
+\end{figure}
+
+Gambar VI.4 menunjukkan bahwa percepatan sentripetal meningkat seiring
+bertambahnya kecepatan putaran tabung. Kurva jari-jari 0,30 m
+menghasilkan percepatan paling tinggi, diikuti jari-jari 0,25 m dan 0,20
+m.
+
+Pada kecepatan 400 RPM, percepatan sentripetal untuk jari-jari 0,20 m,
+0,25 m, dan 0,30 m masing-masing sebesar 350,92 m/s$^2$, 438,65 m/s$^2$, dan
+526,38 m/s$^2$. Pada kecepatan 800 RPM, nilainya meningkat menjadi 1.403,68
+m/s$^2$, 1.754,60 m/s$^2$, dan 2.105,52 m/s$^2$.
+
+Pada kecepatan 1200 RPM, percepatan sentripetal mencapai 3.158,27 m/s$^2$
+untuk jari-jari 0,20 m, 3.947,84 m/s$^2$ untuk jari-jari 0,25 m, dan
+4.737,41 m/s$^2$ untuk jari-jari 0,30 m.
+
+Sumbu vertikal sebelah kanan menunjukkan Faktor-G, yaitu perbandingan
+percepatan sentripetal terhadap percepatan gravitasi bumi sebesar 9,81
+m/s$^2$. Pada kecepatan 1200 RPM, Faktor-G yang dihasilkan masing-masing
+sebesar 321,94 G, 402,43 G, dan 482,92 G.
+
+Garis referensi pada grafik menunjukkan kondisi percepatan sebesar 1 G
+atau setara dengan 9,81 m/s$^2$. Berdasarkan hasil simulasi, peningkatan
+kecepatan putaran menyebabkan percepatan sentripetal dan Faktor-G
+meningkat jauh di atas nilai gravitasi bumi.
+
+Hasil tersebut menunjukkan bahwa semakin besar jari-jari tabung dan
+semakin tinggi kecepatan putaran, semakin besar pula percepatan
+sentripetal yang dihasilkan. Dengan demikian, kedua parameter tersebut
+memiliki pengaruh terhadap karakteristik percepatan sistem rotasi.
+
+\subsection{G. Analisis Respons Transien Kecepatan Sudut terhadap
+Waktu}\label{g.-analisis-respons-transien-kecepatan-sudut-terhadap-waktu}
+
+Respons transien digunakan untuk mengamati perubahan kecepatan sudut
+tabung mesin cuci sejak kondisi awal diam hingga mendekati kondisi
+tunak. Perbandingan respons untuk variasi massa pakaian 3 kg, 5 kg, dan
+7 kg ditampilkan pada Gambar VI.5.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,keepaspectratio]{figures/figure6.png}
+\caption{Respons transien kecepatan sudut terhadap waktu untuk variasi massa pakaian 3 kg, 5 kg, dan 7 kg.}
+\end{figure}
+
+Gambar VI.5 memperlihatkan bahwa ketiga kurva dimulai dari kecepatan
+sudut nol dan mengalami peningkatan secara bertahap seiring bertambahnya
+waktu. Pada awal proses, kecepatan sudut meningkat relatif cepat,
+kemudian kenaikannya semakin melambat hingga mendekati nilai kecepatan
+sudut tunak.
+
+Kurva massa 3 kg menunjukkan respons paling cepat dalam mendekati
+kondisi tunak, diikuti massa 5 kg dan 7 kg. Perbedaan tersebut
+disebabkan oleh perubahan momen inersia total sistem. Semakin besar
+massa pakaian, semakin besar momen inersia yang dihasilkan sehingga
+waktu yang dibutuhkan untuk mencapai kondisi tunak menjadi lebih lama.
+
+Berdasarkan hasil perhitungan, momen inersia total untuk massa 3 kg, 5
+kg, dan 7 kg masing-masing sebesar $0{,}4375\,\mathrm{kg\,m^2}$, $0{,}5625\,\mathrm{kg\,m^2}$, dan
+$0{,}6875\,\mathrm{kg\,m^2}$.
+
+Dengan koefisien redaman sebesar 0,05 N·m·s/rad, diperoleh konstanta
+waktu sebesar 8,75 detik untuk massa 3 kg, 11,25 detik untuk massa 5 kg,
+dan 13,75 detik untuk massa 7 kg. Nilai tersebut menunjukkan bahwa massa
+pakaian yang lebih besar menghasilkan respons sistem yang lebih lambat.
+
+Meskipun demikian, ketiga kurva memiliki nilai kecepatan sudut tunak
+yang sama, yaitu sekitar 125,66 rad/s atau setara dengan 1200 RPM. Hal
+ini disebabkan torsi motor dan koefisien redaman dibuat tetap pada
+seluruh variasi massa. Oleh karena itu, perubahan massa memengaruhi
+waktu respons, tetapi tidak mengubah nilai akhir kecepatan sudut tunak
+dalam model ini.
+
+Garis putus-putus pada grafik menunjukkan nilai kecepatan sudut tunak
+sebagai acuan. Ketiga kurva secara bertahap mendekati garis tersebut,
+yang menandakan bahwa sistem bergerak menuju kondisi tunak.
+
+Dengan demikian, hasil simulasi menunjukkan bahwa peningkatan massa
+pakaian menyebabkan waktu pencapaian kecepatan sudut tunak menjadi lebih
+lama. Hal ini berkaitan dengan meningkatnya momen inersia total yang
+harus dipercepat oleh motor.
+
+\subsection{H. Validasi Grafik Respons Transien Menggunakan MATLAB}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,keepaspectratio]{figures/figure7.png}
+\caption{Validasi grafik respons transien kecepatan sudut terhadap waktu menggunakan MATLAB untuk variasi massa pakaian 3 kg, 5 kg, dan 7 kg.}
+\end{figure}
+
+Validasi grafik respons transien dilakukan menggunakan MATLAB untuk
+memastikan kesesuaian pola perubahan kecepatan sudut terhadap waktu pada
+variasi massa pakaian 3 kg, 5 kg, dan 7 kg. Berdasarkan Gambar tersebut,
+diperoleh pola kurva yang menunjukkan kesesuaian dengan hasil simulasi
+sebelumnya, yaitu seluruh variasi massa dimulai dari kondisi kecepatan
+sudut nol dan secara bertahap mendekati kecepatan sudut tunak sebesar
+125,66 rad/s. Perbedaan terlihat pada waktu yang dibutuhkan untuk
+mencapai kondisi tunak, di mana massa 3 kg memiliki konstanta waktu
+sebesar 8,75 detik, massa 5 kg sebesar 11,25 detik, dan massa 7 kg
+sebesar 13,75 detik. Hasil ini memperlihatkan bahwa semakin besar massa
+pakaian, semakin lambat respons peningkatan kecepatan sudut akibat
+bertambahnya momen inersia sistem. Dengan demikian, grafik MATLAB
+memperkuat hasil simulasi Python dan GNUplot bahwa perubahan massa
+pakaian memengaruhi karakteristik respons transien, tetapi tidak
+mengubah nilai kecepatan sudut tunak selama torsi motor dan koefisien
+redaman tetap.
+
+\subsection{I. Ringkasan Pembahasan}\label{i.-ringkasan-pembahasan}
+
+Berdasarkan kelima grafik hasil simulasi, diperoleh beberapa
+kecenderungan utama pada dinamika rotasi tabung mesin cuci. Pertama,
+gaya sentrifugal efektif dan gaya akibat unbalance meningkat seiring
+bertambahnya massa pakaian dan kuadrat kecepatan putaran. Kedua, energi
+kinetik rotasi meningkat akibat bertambahnya momen inersia total dan
+kecepatan sudut. Ketiga, percepatan sentripetal dan Faktor-G meningkat
+seiring bertambahnya kecepatan putaran serta jari-jari tabung. Pada
+analisis respons transien, peningkatan massa pakaian menyebabkan momen
+inersia dan konstanta waktu sistem bertambah. Akibatnya, sistem
+membutuhkan waktu lebih lama untuk mendekati kecepatan sudut tunak,
+meskipun nilai akhir kecepatan sudut tetap sama pada kondisi torsi motor
+dan koefisien redaman yang konstan.
+
+Secara keseluruhan, hasil simulasi memperlihatkan bahwa massa pakaian,
+kecepatan putaran, dan jari-jari tabung merupakan parameter yang
+memengaruhi karakteristik dinamika rotasi mesin cuci. Program Python
+yang dikembangkan dapat digunakan untuk mengamati perubahan tersebut
+melalui perhitungan numerik, tabel, dan visualisasi grafik. Hasil yang
+diperoleh merupakan gambaran perilaku matematis model berdasarkan
+parameter yang digunakan dan masih memerlukan pengujian eksperimental
+untuk mengetahui kesesuaiannya dengan kondisi mesin cuci sebenarnya.
+
+\section{\texorpdfstring{\textbf{VII. MANFAAT UNTUK KEILMUAN
+INSTRUMENTASI}}{VII. MANFAAT UNTUK KEILMUAN INSTRUMENTASI}}\label{vii.-manfaat-untuk-keilmuan-instrumentasi}
+
+\subsection*{A. Rantai Pengukuran dan Aliran Data}
+
+Dalam penerapan ilmu instrumentasi, analisis dinamika rotasi tabung
+mesin cuci mengikuti rantai pengukuran yang dimulai dari besaran fisik
+berupa massa pakaian ($m_b$), massa tabung ($m_t$), jari-jari tabung
+($r$), eksentrisitas ($e$), kecepatan putaran (RPM), torsi motor
+($\tau_m$), dan koefisien redaman ($b$). Besaran tersebut
+dapat diperoleh melalui instrumen pengukuran, seperti timbangan digital
+untuk mengukur massa, jangka sorong untuk mengukur dimensi tabung,
+tachometer atau rotary encoder untuk mengukur kecepatan putaran, serta
+sensor akselerometer untuk mendeteksi percepatan dan getaran akibat
+ketidakseimbangan beban. Selanjutnya, data pengukuran diolah menggunakan
+pemodelan matematis dinamika rotasi melalui Python untuk memperoleh
+kecepatan sudut ($\omega$), momen inersia ($I$),
+percepatan sentripetal ($a_s$), gaya sentrifugal efektif ($F_s$), gaya
+akibat \emph{unbalance} ($F_{\mathrm{unb}}$), dan energi kinetik rotasi
+($E_k$). Hasil perhitungan kemudian divalidasi menggunakan MATLAB
+sebagai pembanding numerik dan visualisasi grafik menggunakan Matplotlib
+maupun GNUplot. Dengan demikian, aliran data tersebut menunjukkan
+hubungan antara pengukuran besaran fisik, pengolahan sinyal, pemodelan
+matematis, dan visualisasi hasil sebagai bagian dari sistem
+instrumentasi.
+
+\subsection*{B. Resolusi Alat, Sumber Bias, dan Batas Penerapan}
+
+\begin{itemize}
+\item
+  Pengukuran Kecepatan Putaran dan Getaran: Pengukuran RPM dapat
+  dilakukan menggunakan tachometer digital atau rotary encoder yang
+  dipasang pada sistem penggerak tabung. Ketelitian pengukuran kecepatan
+  sangat berpengaruh terhadap hasil perhitungan karena kecepatan sudut
+  ($\omega$) berbanding langsung dengan RPM, sedangkan
+  percepatan sentripetal, gaya sentrifugal efektif, gaya
+  \emph{unbalance}, dan energi kinetik rotasi bergantung pada kuadrat
+  kecepatan sudut ($\omega^2$). Oleh karena itu,
+  kesalahan pembacaan RPM dapat menyebabkan penyimpangan yang semakin
+  besar pada hasil perhitungan. Penggunaan akselerometer juga dapat
+  membantu mengidentifikasi getaran akibat distribusi massa pakaian yang
+  tidak merata selama proses pemutaran.
+\item
+  Pengukuran Massa dan Dimensi Tabung: Massa pakaian dan massa tabung
+  dapat diukur menggunakan timbangan digital, sedangkan jari-jari tabung
+  dapat diukur menggunakan jangka sorong atau alat ukur dimensi yang
+  sesuai. Ketelitian pengukuran diperlukan karena massa memengaruhi
+  nilai momen inersia dan gaya yang dihasilkan, sementara jari-jari
+  tabung berpengaruh terhadap percepatan sentripetal serta energi
+  kinetik rotasi. Kesalahan pengukuran dimensi maupun massa dapat
+  menyebabkan perbedaan antara hasil perhitungan teoritis dan kondisi
+  fisik mesin cuci yang sebenarnya.
+\item
+  Pemodelan Parameter Dinamika dan Rekomendasi Operasi: Parameter torsi
+  motor ($\tau_m$) dan koefisien redaman ($b$) dapat
+  diperoleh melalui pengujian karakteristik motor atau estimasi
+  berdasarkan respons kecepatan terhadap waktu. Persamaan respons
+  transien (\textbackslash omega(t)) dapat dimanfaatkan untuk
+  menggambarkan perubahan kecepatan sudut sejak tabung mulai berputar
+  hingga mendekati kondisi tunak. Selain itu, perhitungan gaya akibat
+  \emph{unbalance} dapat digunakan sebagai dasar analisis awal terhadap
+  potensi getaran ketika massa pakaian terdistribusi tidak merata. Hasil
+  simulasi ini dapat menjadi dasar pengembangan sistem pemantauan
+  kondisi putaran tabung dan pendeteksian ketidakseimbangan beban.
+\end{itemize}
+
+Dalam penerapannya, model simulasi masih menggunakan beberapa asumsi,
+yaitu torsi motor konstan, koefisien redaman tetap, dan karakteristik
+rotasi yang disederhanakan. Nilai parameter awal seperti massa tabung 4
+kg, jari-jari 25 cm, eksentrisitas 1 cm, serta redaman 0,05 N·m·s/rad
+merupakan parameter representatif yang digunakan dalam simulasi, bukan
+hasil pengukuran langsung pada mesin cuci tertentu. Oleh karena itu,
+penerapan model pada perangkat nyata memerlukan kalibrasi instrumen,
+pengujian eksperimental, dan penyesuaian parameter terhadap
+karakteristik mesin yang digunakan. Garis referensi gaya
+\emph{unbalance} sebesar 100 N yang digunakan dalam simulasi juga
+bersifat ilustratif dan bukan merupakan standar keselamatan universal.
+
+\section*{VIII. KESIMPULAN DAN SARAN}
+
+\emph{\textbf{A. Kesimpulan}}
+
+Berdasarkan hasil analisis dan simulasi dinamika rotasi tabung mesin
+cuci menggunakan program Python, dapat disimpulkan beberapa hal sebagai
+berikut.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Kecepatan putaran tabung mesin cuci memiliki pengaruh yang signifikan
+  terhadap besarnya parameter dinamika rotasi. Peningkatan kecepatan
+  putaran dari 400 RPM hingga 1.200 RPM menyebabkan percepatan
+  sentripetal, gaya sentrifugal efektif, gaya akibat \emph{unbalance},
+  dan energi kinetik rotasi meningkat secara kuadratik terhadap
+  kecepatan sudut. Hal ini menunjukkan bahwa perubahan RPM menjadi salah
+  satu faktor utama yang memengaruhi karakteristik dinamika rotasi
+  tabung mesin cuci.
+\item
+  Variasi massa pakaian sebesar 3 kg, 5 kg, dan 7 kg menunjukkan adanya
+  perbedaan nilai gaya sentrifugal efektif, gaya \emph{unbalance}, dan
+  energi kinetik rotasi. Semakin besar massa pakaian, semakin besar pula
+  nilai gaya dan energi rotasi yang dihasilkan pada kecepatan putaran
+  yang sama. Dengan demikian, massa pakaian menjadi parameter penting
+  dalam menganalisis beban mekanis dan karakteristik keseimbangan tabung
+  mesin cuci.
+\item
+  Variasi jari-jari tabung sebesar 0,20 m, 0,25 m, dan 0,30 m
+  memperlihatkan bahwa peningkatan jari-jari menyebabkan bertambahnya
+  percepatan sentripetal pada RPM yang sama. Hasil ini menunjukkan bahwa
+  dimensi geometris tabung turut memengaruhi karakteristik gerak rotasi
+  dan perlu diperhatikan dalam proses perancangan maupun analisis sistem
+  mesin cuci.
+\item
+  Hasil simulasi respons transien menunjukkan bahwa perubahan massa
+  pakaian memengaruhi waktu yang diperlukan tabung untuk mencapai
+  kecepatan sudut tunak. Pada model dengan massa pakaian 3 kg, 5 kg, dan
+  7 kg, diperoleh konstanta waktu masing-masing sebesar 8,75 detik,
+  11,25 detik, dan 13,75 detik. Semakin besar massa pakaian, semakin
+  besar momen inersia sistem sehingga respons kenaikan kecepatan sudut
+  berlangsung lebih lambat. Meskipun demikian, ketiga variasi massa
+  memiliki kecepatan sudut tunak yang sama, yaitu sekitar 125,66 rad/s
+  atau setara dengan 1.200 RPM.
+\item
+  Penerapan pemrograman Python dalam penelitian ini mempermudah proses
+  perhitungan, pengolahan data, analisis sensitivitas parameter, dan
+  visualisasi hubungan antarbesaran fisika. Penggunaan MATLAB sebagai
+  perangkat lunak pembanding juga dapat mendukung validasi hasil
+  perhitungan dan grafik melalui penerapan persamaan serta parameter
+  yang sama. Dengan demikian, pemodelan komputasi dapat dimanfaatkan
+  sebagai pendekatan analisis awal untuk memahami karakteristik dinamika
+  rotasi tabung mesin cuci.
+\item
+  Dari perspektif keilmuan instrumentasi, hasil penelitian ini
+  menunjukkan bahwa parameter RPM, massa, dimensi tabung, dan getaran
+  akibat ketidakseimbangan beban merupakan besaran yang relevan untuk
+  dipantau dalam sistem mesin cuci. Model matematis yang dikembangkan
+  dapat menjadi dasar pengembangan sistem monitoring kecepatan putaran
+  dan pendeteksian ketidakseimbangan beban melalui penggunaan sensor
+  yang sesuai. Namun, penerapannya pada mesin cuci aktual masih
+  memerlukan pengujian eksperimental dan kalibrasi instrumen.
+\end{enumerate}
+
+\emph{\textbf{B. Saran}}
+
+Untuk pengembangan penelitian selanjutnya, simulasi dapat ditingkatkan
+dengan menggunakan data hasil pengukuran langsung dari mesin cuci,
+sehingga parameter massa, jari-jari tabung, torsi motor, dan koefisien
+redaman lebih merepresentasikan kondisi sistem sebenarnya. Selain itu,
+penggunaan sensor RPM, rotary encoder, dan akselerometer dapat
+dipertimbangkan untuk memperoleh data kecepatan putaran dan getaran
+secara aktual. Model juga dapat dikembangkan dengan mempertimbangkan
+perubahan torsi motor, distribusi massa pakaian yang tidak merata, serta
+karakteristik redaman yang berubah selama proses operasi. Selanjutnya,
+perbandingan hasil simulasi Python dan MATLAB perlu dilengkapi dengan
+evaluasi kesalahan numerik agar tingkat kesesuaian kedua perangkat lunak
+dapat diketahui secara lebih objektif.
+
+\section*{DAFTAR PUSTAKA}
+
+{[}1{]} A. Radhy, \emph{Modul Fisika Terapan, Part 1: Dinamika Rotasi}
+Surabaya, Indonesia: Departemen Teknik Instrumentasi, Fakultas Vokasi,
+Institut Teknologi Sepuluh Nopember, 2026
+
+{[}2{]} Boyraz, P., \& Gündüz, M. (2013). Dynamic modeling of a
+horizontal washing machine and optimization of vibration characteristics
+using genetic algorithms. \emph{Mechatronics, 23}(6), 581--593.
+\url{https://doi.org/10.1016/j.mechatronics.2013.05.006}
+
+{[}3{]} Park, J., Jeong, S., \& Yoo, H. (2021). Dynamic modeling of a
+front-loading type washing machine and model reliability investigation.
+\emph{Machines, 9}(11), 289.
+\url{https://doi.org/10.3390/machines9110289}
+
+{[}4{]} Podesva, J., Marsalek, P., Cienciala, J., Drahorad, L., \&
+Halama, R. (2024). Laundry machine auto-balancing mechanism: Non-linear
+simulation of imbalance settlement. \emph{Symmetry, 16}(8), 980.
+\url{https://doi.org/10.3390/sym16080980}
+
+{[}5{]} Ramasubramanian, M. K., \& Tiruthani, K. (2009). A capacitive
+displacement sensing technique for early detection of unbalanced loads
+in a washing machine. \emph{Sensors, 9}(12), 9559--9571.
+\url{https://doi.org/10.3390/s91209559}
+
+
+\end{document}
